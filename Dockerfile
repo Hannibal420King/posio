@@ -9,6 +9,7 @@ ARG UID=1000
 ARG GID=1000
 
 RUN apt-get update \
+  && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends libsqlite3-mod-spatialite binutils libproj-dev gdal-bin nginx \
   && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man \
   && apt-get clean \
