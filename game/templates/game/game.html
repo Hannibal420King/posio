@@ -4,6 +4,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ game.description }}">
     <title>Posio - {{ game.title }}</title>
+    <link rel="icon" href="{% static 'game/images/favicon.svg' %}" type="image/svg+xml">
     <script src="https://unpkg.com/htmx.org@1.9.12"
             integrity="sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2"
             crossorigin="anonymous"></script>
@@ -35,6 +36,7 @@
         </div>
     {% endif %}
     <div id="game-container"
+         data-game-slug="{{ game.slug }}"
          {% if show_player_creation_form %}class="blurred"{% endif %}
          ws-send
          hx-trigger="game:answer"
@@ -98,5 +100,6 @@
              alt=""
              class="hidden">
     </div>
+    <script src="{% static 'game/js/vortex.js' %}"></script>
     <script src="{% static 'game/js/game.js' %}"></script>
 </body>

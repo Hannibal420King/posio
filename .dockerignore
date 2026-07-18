@@ -1,7 +1,14 @@
 .pytest_cache/
 __pycache__/
+.git/
+.github/
 
 .venv
 
 .dockerignore
 docker-compose.yml
+
+db/
+vortex/assets/catalog/*.png
+vortex/assets/catalog/*.webp
+vortex/assets/catalog/screenshots/

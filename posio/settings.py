@@ -1,8 +1,44 @@
 import os
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def env_list(name: str, default: str = "") -> list[str]:
+    return [
+        value.strip()
+        for value in os.environ.get(name, default).split(",")
+        if value.strip()
+    ]
+
+
+def env_bool(name: str, default: bool = False) -> bool:
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def runtime_secret_key() -> str:
+    configured = os.environ.get("SECRET_KEY")
+    if configured:
+        return configured
+
+    secret_file = Path(
+        os.environ.get("SECRET_KEY_FILE", BASE_DIR / "db" / "django-secret-key")
+    )
+    try:
+        secret = secret_file.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        if os.environ.get("ENV", "development") == "production":
+            raise ImproperlyConfigured(
+                "SECRET_KEY or an initialized SECRET_KEY_FILE is required in production"
+            )
+        secret = "django-insecure-posio-local-development-only"
+    return secret
 
 LOGGING = {
     "version": 1,
@@ -79,8 +115,9 @@ CHANNEL_LAYERS = {
 DATABASES = {
     "default": {
         "ENGINE": "django.contrib.gis.db.backends.spatialite",
-        "NAME": "db/posio.db",
+        "NAME": os.environ.get("DATABASE_PATH", str(BASE_DIR / "db" / "posio.db")),
         "USER": "geo",
+        "OPTIONS": {"timeout": 30},
     },
 }
 
@@ -123,7 +160,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = os.environ.get("STATIC_URL", "/static/")
+STATIC_ROOT = os.environ.get("STATIC_ROOT", str(BASE_DIR / "staticfiles"))
+MEDIA_URL = os.environ.get("MEDIA_URL", "/media/")
+MEDIA_ROOT = os.environ.get("MEDIA_ROOT", str(BASE_DIR / "db" / "media"))
 
 STORAGES = {
     "default": {
@@ -144,34 +184,19 @@ if "GEOS_LIBRARY_PATH" in os.environ:
     GEOS_LIBRARY_PATH = os.environ["GEOS_LIBRARY_PATH"]
 
 
-DEBUG = True
+ENVIRONMENT = os.environ.get("ENV", "development")
+DEBUG = env_bool("DEBUG", ENVIRONMENT != "production")
+SECRET_KEY = runtime_secret_key()
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "localhost,127.0.0.1,[::1]")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+VORTEX_PUBLIC_URL = os.environ.get("VORTEX_PUBLIC_URL", "").rstrip("/")
+VORTEX_SDK_URL = os.environ.get("VORTEX_SDK_URL", "")
 
-ALLOWED_HOSTS = []
-
-SECRET_KEY = "django-insecure-7=($1kgke##+h&14!f)x)@(fdfry!f!$onr4k62kbn&=d52phs"
-
-STATIC_ROOT = os.path.join(BASE_DIR, "static")
-
-# https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
-if os.environ.get("ENV") == "production":
-    DEBUG = False
-
-    # Persist database connections for 60 seconds
-    CONN_MAX_AGE = 60
-
-    # Avoid transmitting the session cookie over HTTP accidentally
-    SESSION_COOKIE_SECURE = True
-
-    # Avoid transmitting the CSRF cookie over HTTP accidentally
-    CSRF_COOKIE_SECURE = True
-
-    SECRET_KEY = os.environ["SECRET_KEY"]
-    ALLOWED_HOSTS = os.environ["ALLOWED_HOSTS"].split(",")
-
-    STATIC_ROOT = os.environ["STATIC_ROOT"]
-    STATIC_URL = os.environ["STATIC_URL"]
-
-    MEDIA_ROOT = os.environ["MEDIA_ROOT"]
-    MEDIA_URL = os.environ["MEDIA_URL"]
-
-    CSRF_TRUSTED_ORIGINS = os.environ["CSRF_TRUSTED_ORIGINS"].split(",")
+CONN_MAX_AGE = 60 if ENVIRONMENT == "production" else 0
+COOKIE_SECURE = env_bool("COOKIE_SECURE", VORTEX_PUBLIC_URL.startswith("https://"))
+SESSION_COOKIE_SECURE = COOKIE_SECURE
+CSRF_COOKIE_SECURE = COOKIE_SECURE
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True

@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "1.0",
+  "revision": 1,
+  "requiredScopes": [
+    "identity.basic",
+    "play.write",
+    "events.write",
+    "gamification.read",
+    "rewards.read"
+  ],
+  "optionalScopes": [],
+  "events": [
+    {
+      "key": "posio.answer.submitted",
+      "version": 1,
+      "displayName": "Map answer submitted",
+      "description": "The player clicked the map and submitted or updated an answer during an active Posio question.",
+      "valueType": "COUNTER",
+      "aggregation": "SUM",
+      "source": "GAME_SESSION",
+      "attributes": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "string",
+            "enum": ["cities", "flags"]
+          }
+        },
+        "required": ["game"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "key": "posio.answer.resolved",
+      "version": 1,
+      "displayName": "Map answer resolved",
+      "description": "The game client received the server-rendered result for this player's answer without claiming score or distance as trusted platform data.",
+      "valueType": "COUNTER",
+      "aggregation": "SUM",
+      "source": "GAME_SESSION",
+      "attributes": {
+        "type": "object",
+        "properties": {
+          "game": {
+            "type": "string",
+            "enum": ["cities", "flags"]
+          },
+          "result": {
+            "type": "string",
+            "enum": ["scored", "too_far"]
+          }
+        },
+        "required": ["game", "result"],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "notificationTemplates": [],
+  "presenceStates": [],
+  "invitePaths": ["/", "/cities", "/flags"],
+  "deployment": {
+    "schemaVersion": "1.0",
+    "gateway": {
+      "service": "gateway",
+      "port": "http"
+    },
+    "services": [
+      {
+        "name": "redis",
+        "image": {
+          "source": "OCI",
+          "reference": "cgr.dev/chainguard/redis@sha256:ade64e9abd4954dd2656f19c9e75c8409a4f2f2557333f334c6f71d1edd5a0e9"
+        },
+        "command": ["--appendonly", "no", "--dir", "/tmp"],
+        "environment": {},
+        "ports": [
+          {
+            "name": "redis",
+            "containerPort": 6379,
+            "protocol": "TCP",
+            "exposure": "INTERNAL"
+          }
+        ],
+        "healthCheck": {
+          "protocol": "TCP",
+          "port": "redis",
+          "initialDelaySeconds": 1,
+          "intervalSeconds": 5,
+          "timeoutSeconds": 3,
+          "retries": 12
+        },
+        "resources": {
+          "cpuCores": 0.25,
+          "memoryMb": 256,
+          "pidsLimit": 128
+        },
+        "mounts": [],
+        "dependsOn": [],
+        "readOnlyRootfs": true,
+        "stopGraceSeconds": 20
+      },
+      {
+        "name": "web",
+        "image": {
+          "source": "APP"
+        },
+        "command": ["web"],
+        "environment": {
+          "ENV": "production",
+          "DEBUG": "false",
+          "ALLOWED_HOSTS": "*",
+          "DATABASE_PATH": "/app/db/posio.db",
+          "MEDIA_ROOT": "/app/db/media",
+          "MEDIA_URL": "/media/",
+          "REDIS_HOST": "redis",
+          "SECRET_KEY_FILE": "/app/db/django-secret-key"
+        },
+        "vortexEnvironment": true,
+        "ports": [
+          {
+            "name": "daphne",
+            "containerPort": 8000,
+            "protocol": "TCP",
+            "exposure": "INTERNAL"
+          }
+        ],
+        "healthCheck": {
+          "protocol": "HTTP",
+          "port": "daphne",
+          "path": "/healthz",
+          "initialDelaySeconds": 3,
+          "intervalSeconds": 5,
+          "timeoutSeconds": 3,
+          "retries": 20
+        },
+        "resources": {
+          "cpuCores": 1,
+          "memoryMb": 1024,
+          "pidsLimit": 256
+        },
+        "mounts": [
+          {
+            "volume": "posio-data",
+            "target": "/app/db",
+            "readOnly": false
+          }
+        ],
+        "dependsOn": ["redis"],
+        "readOnlyRootfs": true,
+        "stopGraceSeconds": 20
+      },
+      {
+        "name": "gameloops",
+        "image": {
+          "source": "APP"
+        },
+        "command": ["gameloops"],
+        "environment": {
+          "ENV": "production",
+          "DEBUG": "false",
+          "ALLOWED_HOSTS": "*",
+          "DATABASE_PATH": "/app/db/posio.db",
+          "MEDIA_ROOT": "/app/db/media",
+          "MEDIA_URL": "/media/",
+          "REDIS_HOST": "redis",
+          "SECRET_KEY_FILE": "/app/db/django-secret-key"
+        },
+        "ports": [],
+        "healthCheck": {
+          "protocol": "PROCESS",
+          "initialDelaySeconds": 3,
+          "intervalSeconds": 10,
+          "timeoutSeconds": 3,
+          "retries": 12
+        },
+        "resources": {
+          "cpuCores": 0.5,
+          "memoryMb": 512,
+          "pidsLimit": 256
+        },
+        "mounts": [
+          {
+            "volume": "posio-data",
+            "target": "/app/db",
+            "readOnly": false
+          }
+        ],
+        "dependsOn": ["redis", "web"],
+        "readOnlyRootfs": true,
+        "stopGraceSeconds": 30
+      },
+      {
+        "name": "gateway",
+        "image": {
+          "source": "APP"
+        },
+        "command": ["gateway"],
+        "environment": {},
+        "ports": [
+          {
+            "name": "http",
+            "containerPort": 8080,
+            "protocol": "TCP",
+            "exposure": "INTERNAL"
+          }
+        ],
+        "healthCheck": {
+          "protocol": "HTTP",
+          "port": "http",
+          "path": "/healthz",
+          "initialDelaySeconds": 3,
+          "intervalSeconds": 5,
+          "timeoutSeconds": 3,
+          "retries": 20
+        },
+        "resources": {
+          "cpuCores": 0.25,
+          "memoryMb": 256,
+          "pidsLimit": 128
+        },
+        "mounts": [
+          {
+            "volume": "posio-data",
+            "target": "/app/db",
+            "readOnly": true
+          }
+        ],
+        "dependsOn": ["web"],
+        "readOnlyRootfs": true,
+        "stopGraceSeconds": 10
+      }
+    ],
+    "volumes": [
+      {
+        "name": "posio-data",
+        "kind": "PERSISTENT"
+      }
+    ]
+  }
+}

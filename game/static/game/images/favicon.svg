@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Posio map pin">
+  <rect width="64" height="64" rx="14" fill="#071924"/>
+  <circle cx="32" cy="31" r="21" fill="#0b6670" stroke="#6addcd" stroke-width="2"/>
+  <path d="M32 10c-9 0-16 7-16 16 0 12 16 28 16 28s16-16 16-28c0-9-7-16-16-16z" fill="#d9b966"/>
+  <circle cx="32" cy="26" r="6" fill="#071924"/>
+</svg>

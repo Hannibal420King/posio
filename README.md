@@ -13,21 +13,21 @@ Visit [https://posio.abrenaut.com/](https://posio.abrenaut.com/) for a live demo
 
 ### With Docker
 
-1. Initialize the database
+1. Build and start the hardened local stack. Database migrations and the Cities
+   and Flags seed data are applied automatically and idempotently.
 
 ```sh
-docker-compose run web manage.py migrate
-docker-compose run web manage.py createcitiesgame
-docker-compose run web manage.py createflagsgame
+docker compose up --build -d
 ```
 
-2. Start the application
+2. Open [http://127.0.0.1:18080](http://127.0.0.1:18080).
 
-```
-docker-compose up
-```
+3. Stop the stack when finished. The `posio-data` volume preserves the database
+   and generated runtime secret between restarts.
 
-3. Open the following URL in your web browser: [http://127.0.0.1:8000](http://127.0.0.1:8000)
+```sh
+docker compose down
+```
 
 ### Without Docker
 
@@ -60,7 +60,14 @@ mkdir -p db
 
 ## License
 
-This project is under [MIT license](LICENSE).
+This project is under the [MIT license](LICENSE.txt). The Vortex fork retains
+the upstream source and map-provider notices in
+[`vortex/ATTRIBUTION.md`](vortex/ATTRIBUTION.md).
+
+The canonical Vortex integration and deployment contract is
+[`vortex.manifest.json`](vortex.manifest.json). Vortex injects its public
+runtime URL and hosted SDK URL when it deploys the game; the local stack runs
+in standalone mode when those values are absent.
 
 ## More screenshots
 

@@ -1,18 +1,21 @@
 FROM python:3.12.3-slim-bookworm AS app
 
+LABEL org.opencontainers.image.source="https://github.com/Hannibal420King/posio" \
+      org.opencontainers.image.licenses="MIT"
+
 WORKDIR /app
 
 ARG UID=1000
 ARG GID=1000
 
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends libsqlite3-mod-spatialite binutils libproj-dev gdal-bin \
+  && apt-get install -y --no-install-recommends libsqlite3-mod-spatialite binutils libproj-dev gdal-bin nginx \
   && rm -rf /var/lib/apt/lists/* /usr/share/doc /usr/share/man \
   && apt-get clean \
   && groupadd -g "${GID}" python \
   && useradd --create-home --no-log-init -u "${UID}" -g "${GID}" python \
-  && mkdir -p /public_collected public \
-  && chown python:python -R /public_collected /app
+  && mkdir -p /app/db /app/staticfiles \
+  && chown python:python -R /app
 
 USER python
 
@@ -25,11 +28,15 @@ RUN pip install --no-warn-script-location --no-cache-dir --user \
 ENV PYTHONUNBUFFERED="true" \
 PYTHONPATH="." \
 PATH="${PATH}:/home/python/.local/bin" \
-USER="python"
+USER="python" \
+STATIC_ROOT="/app/staticfiles"
 
 COPY --chown=python:python . .
-RUN mkdir -p /app/db
+RUN python manage.py collectstatic --noinput
 
-EXPOSE 8000
+EXPOSE 8000 8080
 
-ENTRYPOINT ["python"]
+STOPSIGNAL SIGTERM
+
+ENTRYPOINT ["python", "vortex/entrypoint.py"]
+CMD ["web"]

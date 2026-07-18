@@ -8,6 +8,15 @@ const timeToAnswerQuestion = JSON.parse(
 );
 
 const gameContainer = document.getElementById("game-container");
+const gameSlug = gameContainer.dataset.gameSlug;
+let lastResolvedAnswerSignature = null;
+
+const trackVortexFact = (key, attributes, flush = false) => {
+  if (!window.posioVortex) return;
+  void window.posioVortex.trackObserved(key, attributes, flush).catch(() => {
+    // Gameplay must remain available when the optional platform connection fails.
+  });
+};
 
 /**
  * Create helper functions.
@@ -135,7 +144,11 @@ const map = L.map("map", {
   doubleClickZoom: false,
 });
 
-map.setView([20, 0], 2);
+const initialMapZoom = Math.min(
+  4,
+  Math.max(2, Math.ceil(Math.log2(window.innerWidth / 256)))
+);
+map.setView([20, 0], initialMapZoom);
 
 const tiles = L.tileLayer(
   "https://{s}.basemaps.cartocdn.com/rastertiles/voyager_nolabels/{z}/{x}/{y}{r}.png",
@@ -145,6 +158,10 @@ const tiles = L.tileLayer(
     minZoom: 2,
     maxZoom: 4,
     noWrap: true,
+    bounds: [
+      [-85.0511, -180],
+      [85.0511, 180],
+    ],
   }
 ).addTo(map);
 
@@ -175,6 +192,7 @@ document.body.addEventListener("click", (evt) => {
 document.body.addEventListener("htmx:wsAfterMessage", () => {
   if (isQuestionInProgress()) {
     gameStarted = true;
+    lastResolvedAnswerSignature = null;
     // If the user is on a mobile device, reset the map view
     if (isMobileViewport()) {
       map.setView([20, 0], 2);
@@ -201,6 +219,20 @@ document.body.addEventListener("htmx:wsAfterMessage", () => {
         document.getElementById("player-score-value");
       if (playerScoreValueElement) {
         animatePlayerScoreValue(playerScoreValueElement);
+      }
+
+      const playerAnswer = document.querySelector(
+        'input[name="player-answer"]'
+      )?.value;
+      const result = playerScoreValueElement ? "scored" : "too_far";
+      const signature = `${gameSlug}:${playerAnswer}:${result}`;
+      if (playerAnswer && signature !== lastResolvedAnswerSignature) {
+        lastResolvedAnswerSignature = signature;
+        trackVortexFact(
+          "posio.answer.resolved",
+          { game: gameSlug, result: result },
+          true
+        );
       }
     }
 
@@ -244,4 +276,5 @@ map.on("click", (evt) => {
       },
     })
   );
+  trackVortexFact("posio.answer.submitted", { game: gameSlug });
 });

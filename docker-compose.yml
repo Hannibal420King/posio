@@ -1,30 +1,84 @@
-x-app: &default-app
+x-app: &app
   build:
-    context: "."
-  depends_on:
-    - "redis"
-  volumes:
-    - .:/app
-    - spatialite:/app/db
-  environment:
-    - REDIS_HOST=redis
+    context: .
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  restart: unless-stopped
+
+x-runtime: &runtime
+  ENV: production
+  DEBUG: "false"
+  ALLOWED_HOSTS: "*"
+  COOKIE_SECURE: "false"
+  DATABASE_PATH: /app/db/posio.db
+  MEDIA_ROOT: /app/db/media
+  MEDIA_URL: /media/
+  REDIS_HOST: redis
+  SECRET_KEY_FILE: /app/db/django-secret-key
 
 services:
   redis:
-    image: "redis:7.2.4-bookworm"
-    volumes:
-      - "redis:/data"
+    image: "cgr.dev/chainguard/redis@sha256:ade64e9abd4954dd2656f19c9e75c8409a4f2f2557333f334c6f71d1edd5a0e9"
+    command: ["--appendonly", "no", "--dir", "/tmp"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
   web:
-    <<: *default-app
-    ports:
-      - "8000:8000"
-    command: ["manage.py", "runserver", "0.0.0.0:8000"]
+    <<: *app
+    command: ["web"]
+    environment: *runtime
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - posio-data:/app/db
+    healthcheck:
+      test: ["CMD", "python", "vortex/healthcheck.py", "http://127.0.0.1:8000/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   gameloops:
-    <<: *default-app
-    command: ["manage.py", "startgameloops"]
+    <<: *app
+    command: ["gameloops"]
+    environment: *runtime
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - posio-data:/app/db
+
+  gateway:
+    <<: *app
+    command: ["gateway"]
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - posio-data:/app/db:ro
+    ports:
+      - "127.0.0.1:18080:8080"
+    healthcheck:
+      test: ["CMD", "python", "vortex/healthcheck.py", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
 volumes:
-  spatialite: {}
-  redis: {}
+  posio-data: {}

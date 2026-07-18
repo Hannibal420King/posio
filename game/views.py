@@ -1,7 +1,69 @@
-from django.http import HttpRequest, HttpResponseNotFound
+from django.conf import settings
+from django.db import connections
+from django.http import HttpRequest, HttpResponseNotFound, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+from redis import Redis
 
 from game import models, services
+
+
+@require_GET
+@never_cache
+def healthz(request: HttpRequest):
+    components = {"database": "unhealthy", "redis": "unhealthy"}
+    healthy = True
+
+    try:
+        with connections["default"].cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+        components["database"] = "healthy"
+    except Exception:
+        healthy = False
+
+    redis_client = Redis(
+        host=settings.REDIS_HOST,
+        port=6379,
+        socket_connect_timeout=1,
+        socket_timeout=1,
+    )
+    try:
+        redis_client.ping()
+        components["redis"] = "healthy"
+    except Exception:
+        healthy = False
+    finally:
+        redis_client.close()
+
+    return JsonResponse(
+        {"status": "healthy" if healthy else "unhealthy", "components": components},
+        status=200 if healthy else 503,
+    )
+
+
+@require_GET
+@never_cache
+def vortex_config(request: HttpRequest):
+    vortex_origin = settings.VORTEX_PUBLIC_URL
+    sdk_url = settings.VORTEX_SDK_URL
+
+    if not vortex_origin and not sdk_url:
+        return JsonResponse({"enabled": False})
+    if not vortex_origin or not sdk_url:
+        return JsonResponse(
+            {"enabled": False, "error": "Vortex runtime configuration is incomplete"},
+            status=503,
+        )
+
+    return JsonResponse(
+        {
+            "enabled": True,
+            "vortexOrigin": vortex_origin,
+            "sdkUrl": sdk_url,
+        }
+    )
 
 
 def index(request: HttpRequest):

@@ -1,0 +1,128 @@
+{
+  "schemaVersion": "1.0",
+  "game": {
+    "slug": "posio",
+    "name": "Posio"
+  },
+  "status": "complete-verified",
+  "assets": [
+    {
+      "kind": "ICON",
+      "filename": "icon.png",
+      "width": 1024,
+      "height": 1024,
+      "byteSize": 1658367,
+      "altText": "A teal globe, gold location pin, and geometric compass ring glow on dark navy.",
+      "sha256": "aab48500c035ff3cc11a4e010aaa982261f78f927d4ec5e29c7c0a8781383a6f",
+      "generationPrompt": "Create one original premium square game icon for the open-source geography guessing game Posio. Square 1:1 composition: a stylized dark teal globe with simplified unlabeled continents, one elegant gold map pin and a subtle compass ring, deep navy background, cyan atmospheric glow, refined dimensional illustration, adventurous and intelligent, high contrast and instantly readable at small size, centered with generous safe padding for circular and rounded-square crops. Absolutely no words, letters, numbers, place names, map labels, titles, logos, watermarks, borders, UI screenshots, trademarks, or copied map artwork. Suitable for final 1024x1024 PNG.",
+      "provenance": {
+        "type": "GENERATED_ORIGINAL",
+        "upstreamReference": null
+      },
+      "license": {
+        "identifier": "LicenseRef-Vortex-Generated-Original",
+        "copyrightHolder": "Hannibal420King",
+        "notes": "Original catalog artwork generated for this fork; no upstream artwork was used."
+      }
+    },
+    {
+      "kind": "CARD",
+      "filename": "card.webp",
+      "width": 1536,
+      "height": 864,
+      "byteSize": 194694,
+      "altText": "A luminous teal globe connects two gold map pins above a dark exploration table.",
+      "sha256": "e09e9cd0a09a4ec80e2eebd477706bd050f1d91259d0fcf264f341b261383796",
+      "generationPrompt": "Regenerate one original premium 16:9 promotional card artwork for the open-source geography guessing game Posio, intended for final 1536x864 WebP. A luminous stylized teal globe centered above a dark premium exploration table, two elegant gold location pins, a simple abstract four-point geometric compass motif with absolutely no directional letters or markings, subtle cyan latitude arcs and warm gold route light, adventurous global discovery mood, polished dimensional game art, centered focal subject and safe crop margins. Continents are simplified and unlabeled. CRITICAL: zero typography or readable markings anywhere—no N, E, S, W compass letters, no words, letters, numbers, place names, map labels, titles, logos, signatures, watermarks, borders, UI screenshots, trademarks, or copied map artwork.",
+      "provenance": {
+        "type": "GENERATED_ORIGINAL",
+        "upstreamReference": null,
+        "rejectedPredecessor": "An earlier card generation containing a compass letter was rejected and is not used."
+      },
+      "license": {
+        "identifier": "LicenseRef-Vortex-Generated-Original",
+        "copyrightHolder": "Hannibal420King",
+        "notes": "Original catalog artwork generated for this fork; no upstream artwork was used."
+      }
+    },
+    {
+      "kind": "HERO",
+      "filename": "hero.webp",
+      "width": 2048,
+      "height": 896,
+      "byteSize": 124288,
+      "altText": "A pinned teal globe fills the right side of a dark exploration banner.",
+      "sha256": "de65bb421a174533717d9f4728b70b54d3ceb7543495138719ae8fd83dd88e26",
+      "generationPrompt": "Create one original ultra-wide hero banner for the open-source geography guessing game Posio, composed for final 2048x896 (16:7) WebP. Preserve the LEFT half as dark, low-detail navy-to-deep-teal negative space for title and controls. On the RIGHT third, show a luminous stylized teal globe with simplified unlabeled continents, elegant gold map pins, a subtle compass ring and cyan atmospheric arcs, premium adventurous game-platform presentation and crisp safe cropping. Absolutely no words, letters, numbers, place names, map labels, title, logos, Vortex branding, watermarks, borders, UI screenshots, trademarks, or copied map artwork.",
+      "provenance": {
+        "type": "GENERATED_ORIGINAL",
+        "upstreamReference": null
+      },
+      "license": {
+        "identifier": "LicenseRef-Vortex-Generated-Original",
+        "copyrightHolder": "Hannibal420King",
+        "notes": "Original catalog artwork generated for this fork; no upstream artwork was used."
+      }
+    },
+    {
+      "kind": "SCREENSHOT",
+      "filename": "screenshots/01.webp",
+      "width": 1920,
+      "height": 1080,
+      "byteSize": 156632,
+      "altText": "A live Posio cities round asks the player to locate Paris on the world map.",
+      "sha256": "ecc38d424e1941011df6a174bfd9324938eb16f14e588b3bd0a4c55efe37ee63",
+      "generationPrompt": null,
+      "provenance": {
+        "type": "REAL_GAMEPLAY_CAPTURE",
+        "upstreamReference": "http://127.0.0.1:18080/cities",
+        "capture": "Playwright at 1920x1080 from the running vortex-v2 stack"
+      },
+      "license": {
+        "identifier": "MIT AND ODbL-1.0",
+        "copyrightHolder": "Posio contributors and OpenStreetMap contributors",
+        "notes": "Truthful game capture from the MIT-licensed fork; the visible map retains OpenStreetMap and CARTO attribution."
+      }
+    },
+    {
+      "kind": "SCREENSHOT",
+      "filename": "screenshots/02.webp",
+      "width": 1920,
+      "height": 1080,
+      "byteSize": 157282,
+      "altText": "A completed Posio cities round marks the correct location and shows the player's live score.",
+      "sha256": "275696a115f9d6aee7f6ffcf9c2303223b207006269cd59e8ae66750155b2fa7",
+      "generationPrompt": null,
+      "provenance": {
+        "type": "REAL_GAMEPLAY_CAPTURE",
+        "upstreamReference": "http://127.0.0.1:18080/cities",
+        "capture": "Playwright at 1920x1080 from the running vortex-v2 stack"
+      },
+      "license": {
+        "identifier": "MIT AND ODbL-1.0",
+        "copyrightHolder": "Posio contributors and OpenStreetMap contributors",
+        "notes": "Truthful game capture from the MIT-licensed fork; the visible map retains OpenStreetMap and CARTO attribution."
+      }
+    },
+    {
+      "kind": "SCREENSHOT",
+      "filename": "screenshots/03.webp",
+      "width": 1920,
+      "height": 1080,
+      "byteSize": 106552,
+      "altText": "A live Posio country-flags round displays Sudan's flag above the interactive world map.",
+      "sha256": "fca3f6e39278e786c11fe6501db3b8ebc3c09affe78e7c76350fb32df244b5b6",
+      "generationPrompt": null,
+      "provenance": {
+        "type": "REAL_GAMEPLAY_CAPTURE",
+        "upstreamReference": "http://127.0.0.1:18080/flags",
+        "capture": "Playwright at 1920x1080 from the running vortex-v2 stack"
+      },
+      "license": {
+        "identifier": "MIT AND ODbL-1.0",
+        "copyrightHolder": "Posio contributors and OpenStreetMap contributors",
+        "notes": "Truthful game capture from the MIT-licensed fork; the visible map retains OpenStreetMap and CARTO attribution."
+      }
+    }
+  ]
+}
