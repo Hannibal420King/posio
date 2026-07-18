@@ -233,7 +233,10 @@
     "volumes": [
       {
         "name": "posio-data",
-        "kind": "PERSISTENT"
+        "kind": "PERSISTENT",
+        "quotaBytes": "2147483648",
+        "ownerUid": 1000,
+        "ownerGid": 1000
       }
     ]
   }
